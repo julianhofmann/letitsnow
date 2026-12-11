@@ -1,32 +1,32 @@
-.. include:: /Includes.rst.txt
+..  include:: /Includes.rst.txt
 
-.. _start:
+..  _start:
 
-============
-Let it snow!
-============
+=============================
+TYPO3 extension ``letitsnow``
+=============================
 
 :Extension key:
-   letitsnow
+    letitsnow
 
 :Package name:
-   xitnelat/letitsnow
+    xitnelat/letitsnow
 
 :Version:
-   |release|
+    |release|
 
 :Language:
-   en
+    en
 
 :Author:
-   Julian Hofmann & Contributors
+    Julian Hofmann & Contributors
 
 :License:
-   This extension is published under the
-   `GNU General Public License v2.0 <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>`__.
+    This extension is published under the
+    `GNU General Public License v2.0 <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>`__.
 
 :Rendered:
-   |today|
+    |today|
 
 ----
 
@@ -34,24 +34,23 @@ This TYPO3 extension spreads a bit of wintry vibes for the visitors of the
 website sitting on the sofa.
 
 It includes the "Let it snow" jQuery plugin written by Fincza András
-(http://drawain.hu/let-it-snow-jquery-plugin/)
+(http://drawain.hu/let-it-snow-jquery-plugin/).
 
 ----
 
 **Table of Contents:**
 
-.. toctree::
-   :maxdepth: 2
-   :titlesonly:
+..  toctree::
+    :maxdepth: 2
+    :titlesonly:
 
-   Introduction/Index
-   QuickStart/Index
-   Administration/Index
+    Introduction/Index
+    Installation/Index
+    Configuration/Index
 
-.. Meta Menu
+..  Meta Menu
 
-.. toctree::
-   :hidden:
+..  toctree::
+    :hidden:
 
-   Sitemap
-   genindex
+    Sitemap

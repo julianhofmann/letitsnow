@@ -1,12 +1,12 @@
-.. include:: /Includes.rst.txt
+..  include:: /Includes.rst.txt
 
-.. _introduction:
+..  _introduction:
 
 ============
 Introduction
 ============
 
-.. _what-it-does:
+..  _what-it-does:
 
 What does it do?
 ================
@@ -15,9 +15,23 @@ This TYPO3 extension spreads a bit of wintry vibes for the visitors of the
 website sitting on the sofa.
 
 It includes the "Let it snow" jQuery plugin written by Fincza András
-(http://drawain.hu/let-it-snow-jquery-plugin/)
+(http://drawain.hu/let-it-snow-jquery-plugin/).
 
-.. image:: /Images/ItsSnowing.png
+..  figure:: /Images/ItsSnowing.png
+    :alt: A website with falling snow
+    :class: with-shadow
+
+    Snow falling on a website
+
+..  _requirements:
+
+Requirements
+============
+
+*   TYPO3 13.4 or 14.3
+*   PHP 8.2 to 8.5
+
+..  _history:
 
 An idea was born
 ================
