@@ -13,7 +13,7 @@ the extension EXT:letitsnow via composer:
 
    composer require xitnelat/letitsnow
 
-In TYPO3 installations above version 11.5 the extension will be automatically
+In composer-based TYPO3 installations the extension will be automatically
 installed. You do not have to activate it manually.
 
 If you are using an older version of TYPO3 or have a legacy installation

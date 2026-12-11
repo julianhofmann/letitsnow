@@ -7,9 +7,11 @@ $EM_CONF[$_EXTKEY] = [
     'category' => 'frontend',
     'constraints' => [
         'depends' => [
-            'php' => '7.4.0-8.1.99',
-            'typo3' => '11.5.4-11.5.99',
-            'frontend' => '11.5.4-11.5.99',
+            'php' => '8.2.0-8.5.99',
+            'typo3' => '13.4.0-14.3.99',
+            'extbase' => '13.4.0-14.3.99',
+            'fluid' => '13.4.0-14.3.99',
+            'frontend' => '13.4.0-14.3.99',
         ],
     ],
     'state' => 'stable',
