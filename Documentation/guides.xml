@@ -17,8 +17,8 @@
     />
     <project
         title="Let it snow!"
-        release="1.0.2"
-        version="1.0"
+        release="2.0.0"
+        version="2.0"
         copyright="since 2022 by Julian Hofmann"
     />
 </guides>
