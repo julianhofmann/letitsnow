@@ -47,6 +47,7 @@ It includes the "Let it snow" jQuery plugin written by Fincza András
     Introduction/Index
     Installation/Index
     Configuration/Index
+    Upgrade/Index
 
 ..  Meta Menu
 
