@@ -15,8 +15,6 @@ $EM_CONF[$_EXTKEY] = [
         ],
     ],
     'state' => 'stable',
-    'uploadfolder' => false,
-    'createDirs' => '',
     'author' => 'Julian Hofmann',
     'author_email' => 'info@julian-hofmann.net',
     'autoload' => [
