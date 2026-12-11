@@ -14,16 +14,16 @@ permissions:
 jobs:
   php-lint:
     name: "PHP linter"
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: "Install PHP"
         uses: shivammathur/setup-php@v2
         with:
           php-version: "${{ matrix.php-version }}"
           coverage: none
-          tools: composer:v2.4
+          tools: composer:v2
       - name: "Show the Composer configuration"
         run: "composer config --global --list"
       - name: "Run PHP lint"
@@ -32,27 +32,28 @@ jobs:
       fail-fast: false
       matrix:
         php-version:
-          - "7.4"
-          - "8.0"
-          - "8.1"
+          - "8.2"
+          - "8.3"
+          - "8.4"
+          - "8.5"
   code-quality:
     name: "Code quality checks"
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: "Install PHP"
         uses: shivammathur/setup-php@v2
         with:
           php-version: "${{ matrix.php-version }}"
           coverage: none
-          tools: composer:v2.4
+          tools: composer:v2
       - name: "Show Composer version"
         run: "composer --version"
       - name: "Show the Composer configuration"
         run: "composer config --global --list"
       - name: "Cache dependencies installed with composer"
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           key: "php${{ matrix.php-version }}-composer-${{ hashFiles('**/composer.json') }}"
           path: ~/.cache/composer
@@ -72,10 +73,10 @@ jobs:
           - "ts:lint"
           - "yaml:lint"
         php-version:
-          - "8.1"
+          - "8.2"
   code-quality-frontend:
     name: "Code quality frontend checks"
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -84,38 +85,38 @@ jobs:
           - "js"
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: "Install modules"
         run: yarn
       - name: "Run command"
         run: "yarn lint:${{ matrix.command }}"
   xliff-lint:
     name: "Xliff linter"
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: "Run the xliff lint"
         uses: TYPO3-Continuous-Integration/TYPO3-CI-Xliff-Lint@v1
   unit-tests:
     name: "Unit tests"
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs: php-lint
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: "Install PHP"
         uses: shivammathur/setup-php@v2
         with:
           php-version: "${{ matrix.php-version }}"
           coverage: none
-          tools: composer:v2.4
+          tools: composer:v2
       - name: "Show Composer version"
         run: "composer --version"
       - name: "Show the Composer configuration"
         run: "composer config --global --list"
       - name: "Cache dependencies installed with composer"
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           key: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
           path: ~/.cache/composer
@@ -142,27 +143,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - typo3-version: "^11.5"
-            php-version: "7.4"
+          - typo3-version: "^13.4"
+            php-version: "8.2"
             composer-dependencies: lowest
-          - typo3-version: "^11.5"
-            php-version: "7.4"
+          - typo3-version: "^13.4"
+            php-version: "8.4"
             composer-dependencies: highest
-          - typo3-version: "^11.5"
-            php-version: "8.0"
+          - typo3-version: "^14.3"
+            php-version: "8.2"
             composer-dependencies: lowest
-          - typo3-version: "^11.5"
-            php-version: "8.0"
-            composer-dependencies: highest
-          - typo3-version: "^11.5"
-            php-version: "8.1"
-            composer-dependencies: lowest
-          - typo3-version: "^11.5"
-            php-version: "8.1"
+          - typo3-version: "^14.3"
+            php-version: "8.5"
             composer-dependencies: highest
   functional-tests:
     name: "Functional tests"
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs: php-lint
     env:
       DB_DATABASE: typo3
@@ -171,12 +166,12 @@ jobs:
       DB_HOST: localhost
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: "Install PHP"
         uses: shivammathur/setup-php@v2
         with:
           php-version: "${{ matrix.php-version }}"
-          tools: composer:v2.4
+          tools: composer:v2
           extensions: mysqli
           coverage: none
       - name: "Show Composer version"
@@ -184,7 +179,7 @@ jobs:
       - name: "Show the Composer configuration"
         run: "composer config --global --list"
       - name: "Cache dependencies installed with composer"
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           key: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
           path: ~/.cache/composer
@@ -218,21 +213,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - typo3-version: "^11.5"
-            php-version: "7.4"
+          - typo3-version: "^13.4"
+            php-version: "8.2"
             composer-dependencies: lowest
-          - typo3-version: "^11.5"
-            php-version: "7.4"
+          - typo3-version: "^13.4"
+            php-version: "8.4"
             composer-dependencies: highest
-          - typo3-version: "^11.5"
-            php-version: "8.0"
+          - typo3-version: "^14.3"
+            php-version: "8.2"
             composer-dependencies: lowest
-          - typo3-version: "^11.5"
-            php-version: "8.0"
-            composer-dependencies: highest
-          - typo3-version: "^11.5"
-            php-version: "8.1"
-            composer-dependencies: lowest
-          - typo3-version: "^11.5"
-            php-version: "8.1"
+          - typo3-version: "^14.3"
+            php-version: "8.5"
             composer-dependencies: highest

@@ -13,7 +13,7 @@ jobs:
     name: "Calculate code coverage"
     permissions:
       actions: write
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     env:
       DB_DATABASE: typo3
       DB_USER: root
@@ -21,19 +21,19 @@ jobs:
       DB_HOST: localhost
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: "Install PHP"
         uses: shivammathur/setup-php@v2
         with:
           php-version: "${{ matrix.php-version }}"
-          tools: composer:v2, phive
+          tools: composer:v2
           extensions: mysqli
           coverage: pcov
           ini-values: pcov.directory=Classes
       - name: "Show Composer version"
         run: composer --version
       - name: "Cache dependencies installed with composer"
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           key: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
           path: ~/.cache/composer
@@ -75,6 +75,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - typo3-version: "^11.5"
-            php-version: "7.4"
+          - typo3-version: "^14.3"
+            php-version: "8.4"
             composer-dependencies: highest
