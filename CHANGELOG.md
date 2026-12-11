@@ -1,0 +1,42 @@
+# Change log
+
+All notable changes to this project will be documented in this file.
+This project adheres to [Semantic Versioning](https://semver.org/).
+
+## x.y.z
+
+### Added
+
+- Add an upgrade wizard that migrates the plugin to a content element
+- Add a functional test for the plugin rendering
+- Add Rector, PHPMD and composer-unused and tighten PHPStan to level 9
+
+### Changed
+
+- **Breaking:** Support TYPO3 13.4 and 14.3 only and require PHP 8.2 or newer
+- **Breaking:** Register the plugin as its own content element type
+  (`letitsnow_letitsnow`) instead of a `list_type`; run the new upgrade wizard
+  to migrate existing content elements
+- Move the tooling configuration into the `Build/` directory
+- Update the GitHub workflows and the DDEV configuration
+- Require `typo3/cms-extbase`, `typo3/cms-fluid` and `typo3/cms-install`
+  explicitly
+
+### Removed
+
+- Drop support for TYPO3 11 and 12 and for PHP 7.4 to 8.1
+- Remove the GitLab CI pipeline, PHP_CodeSniffer and the copy-and-paste
+  detector
+
+### Fixed
+
+- Load the stylesheet `letitsnow.css` of the plugin again
+
+### Documentation
+
+- Move the rendering configuration to `guides.xml`
+- Restructure the manual and add an upgrade chapter
+
+## 1.0.2
+
+Last release for TYPO3 11.

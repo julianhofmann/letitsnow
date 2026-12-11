@@ -4,6 +4,20 @@ This TYPO3 extension spreads a bit of wintry vibes for the visitors of the websi
 
 It includes the "Let it snow" jQuery plugin written by Fincza András (http://drawain.hu/let-it-snow-jquery-plugin/)
 
+## Requirements
+
+- TYPO3 13.4 or 14.3
+- PHP 8.2 to 8.5
+
+## Installation
+
+```bash
+composer require xitnelat/letitsnow
+```
+
+See the [documentation](https://docs.typo3.org/p/xitnelat/letitsnow/main/en-us/) for the configuration and for
+the [upgrade to version 2.0](https://docs.typo3.org/p/xitnelat/letitsnow/main/en-us/Upgrade/Index.html).
+
 |                  | URL                                                      |
 |------------------|----------------------------------------------------------|
 | **Repository:**  | https://github.com/julianhofmann/letitsnow               |
