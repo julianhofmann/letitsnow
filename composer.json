@@ -39,8 +39,10 @@
 		"phpstan/phpstan-strict-rules": "2.1.3",
 		"phpunit/phpcov": "10.0.1",
 		"phpunit/phpunit": "11.5.58",
+		"rector/rector": "2.9.4",
 		"saschaegerer/phpstan-typo3": "2.2.0 || 3.1.0",
 		"seld/jsonlint": "1.12.3",
+		"ssch/typo3-rector": "3.18.0",
 		"symfony/yaml": "^7.4",
 		"typo3/coding-standards": "0.9.0",
 		"typo3/testing-framework": "9.7.0"
@@ -115,16 +117,19 @@
 		"ci:php": [
 			"@ci:php:cs-fixer",
 			"@ci:php:lint",
+			"@ci:php:rector",
 			"@ci:php:stan"
 		],
 		"ci:php:cs-fixer": "php-cs-fixer fix --config Build/php-cs-fixer/config.php -v --dry-run --using-cache no --diff",
 		"ci:php:lint": "find *.php Classes Configuration Tests -name '*.php' -print0 | xargs -r -0 -n 1 -P 4 php -l",
+		"ci:php:rector": "rector process --dry-run --config=Build/rector/config.php",
 		"ci:php:stan": "phpstan --no-progress --configuration=Build/phpstan/phpstan.neon",
 		"ci:static": [
 			"@ci:composer:normalize",
 			"@ci:json:lint",
 			"@ci:php:cs-fixer",
 			"@ci:php:lint",
+			"@ci:php:rector",
 			"@ci:php:stan",
 			"@ci:ts:lint",
 			"@ci:yaml:lint"
@@ -142,9 +147,11 @@
 			"docker run --rm t3docs/render-documentation show-shell-commands > tempfile.sh; echo 'dockrun_t3rd makehtml' >> tempfile.sh; bash tempfile.sh; rm tempfile.sh"
 		],
 		"fix:php": [
+			"@fix:php:rector",
 			"@fix:php:cs"
 		],
 		"fix:php:cs": "php-cs-fixer fix --config Build/php-cs-fixer/config.php",
+		"fix:php:rector": "rector process --config=Build/rector/config.php",
 		"link-extension": [
 			"@php -r 'is_dir($extFolder=__DIR__.\"/.Build/public/typo3conf/ext/\") || mkdir($extFolder, 0777, true);'",
 			"@php -r 'file_exists($extFolder=__DIR__.\"/.Build/public/typo3conf/ext/letitsnow\") || symlink(__DIR__,$extFolder);'"
@@ -174,6 +181,7 @@
 		"ci:php": "Runs all static checks for the PHP files.",
 		"ci:php:cs-fixer": "Checks the code style with the PHP Coding Standards Fixer (PHP-CS-Fixer).",
 		"ci:php:lint": "Lints the PHP files for syntax errors.",
+		"ci:php:rector": "Checks the code for changes by Rector.",
 		"ci:php:stan": "Checks the PHP types using PHPStan.",
 		"ci:static": "Runs all static code checks (syntax, style, types).",
 		"ci:tests": "Runs all PHPUnit tests (unit and functional).",
@@ -185,6 +193,7 @@
 		"docs:generate": "Renders the extension ReST documentation.",
 		"fix:php": "Runs all fixers for the PHP code.",
 		"fix:php:cs": "Fixes the code style with PHP-CS-Fixer.",
+		"fix:php:rector": "Updates the code with Rector.",
 		"phpstan:baseline": "Updates the PHPStan baseline file to match the code.",
 		"prepare-release": "Removes development-only files in preparation of a TER release."
 	}
