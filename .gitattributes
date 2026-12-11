@@ -10,4 +10,3 @@
 /.prettierrc.js export-ignore
 /Tests/ export-ignore
 /package.json export-ignore
-/tools/ export-ignore binary
