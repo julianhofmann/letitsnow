@@ -1,14 +1,20 @@
 <?php
 
-defined('TYPO3') || die('Access denied.');
+declare(strict_types=1);
 
-\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addStaticFile(
+use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
+
+if (!defined('TYPO3')) {
+    die();
+}
+
+ExtensionManagementUtility::addStaticFile(
     'letitsnow',
     'Configuration/TypoScript',
-    'Let it snow: Plugin'
+    'Let it snow: Plugin',
 );
-\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addStaticFile(
+ExtensionManagementUtility::addStaticFile(
     'letitsnow',
     'Configuration/TypoScript/Frontend/',
-    'Let it snow: Global'
+    'Let it snow: Global',
 );
