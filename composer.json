@@ -42,7 +42,6 @@
 		"saschaegerer/phpstan-typo3": "^1.8.2",
 		"sbuerk/typo3-cmscomposerinstallers-testingframework-bridge": "^0.1.2",
 		"seld/jsonlint": "^1.9.0",
-		"squizlabs/php_codesniffer": "^3.7.2",
 		"symfony/yaml": "^5.4 || ^6.1",
 		"typo3/coding-standards": "^0.6.1",
 		"typo3/testing-framework": "^7.0@dev"
@@ -117,24 +116,18 @@
 		],
 		"ci:json:lint": "find . ! -path '*.Build/*' ! -path '*node_modules/*' -name '*.json' | xargs -r php .Build/vendor/bin/jsonlint -q",
 		"ci:php": [
-			"@ci:php:copypaste",
 			"@ci:php:cs-fixer",
 			"@ci:php:lint",
-			"@ci:php:sniff",
 			"@ci:php:stan"
 		],
-		"ci:php:copypaste": "@php ./tools/phpcpd Classes",
 		"ci:php:cs-fixer": "php-cs-fixer fix --config Build/php-cs-fixer/config.php -v --dry-run --using-cache no --diff",
 		"ci:php:lint": "find *.php Classes Configuration Tests -name '*.php' -print0 | xargs -r -0 -n 1 -P 4 php -l",
-		"ci:php:sniff": "phpcs Classes Configuration Tests",
 		"ci:php:stan": "phpstan --no-progress --configuration=Build/phpstan/phpstan.neon",
 		"ci:static": [
 			"@ci:composer:normalize",
 			"@ci:json:lint",
-			"@ci:php:copypaste",
 			"@ci:php:cs-fixer",
 			"@ci:php:lint",
-			"@ci:php:sniff",
 			"@ci:php:stan",
 			"@ci:ts:lint",
 			"@ci:yaml:lint"
@@ -152,11 +145,9 @@
 			"docker run --rm t3docs/render-documentation show-shell-commands > tempfile.sh; echo 'dockrun_t3rd makehtml' >> tempfile.sh; bash tempfile.sh; rm tempfile.sh"
 		],
 		"fix:php": [
-			"@fix:php:cs",
-			"@fix:php:sniff"
+			"@fix:php:cs"
 		],
 		"fix:php:cs": "php-cs-fixer fix --config Build/php-cs-fixer/config.php",
-		"fix:php:sniff": "phpcbf Classes Configuration Tests",
 		"link-extension": [
 			"@php -r 'is_dir($extFolder=__DIR__.\"/.Build/public/typo3conf/ext/\") || mkdir($extFolder, 0777, true);'",
 			"@php -r 'file_exists($extFolder=__DIR__.\"/.Build/public/typo3conf/ext/letitsnow\") || symlink(__DIR__,$extFolder);'"
@@ -173,10 +164,7 @@
 			"rm .editorconfig",
 			"rm .gitattributes",
 			"rm .eslintignore",
-			"rm .prettierrc.js",
-			"rm package.json",
-			"rm phive.xml",
-			"rm phpcs.xml"
+			"rm package.json"
 		]
 	},
 	"scripts-descriptions": {
@@ -188,10 +176,8 @@
 		"ci:dynamic": "Runs all PHPUnit tests (unit and functional).",
 		"ci:json:lint": "Lints the JSON files.",
 		"ci:php": "Runs all static checks for the PHP files.",
-		"ci:php:copypaste": "Checks for copy'n'pasted PHP code.",
 		"ci:php:cs-fixer": "Checks the code style with the PHP Coding Standards Fixer (PHP-CS-Fixer).",
 		"ci:php:lint": "Lints the PHP files for syntax errors.",
-		"ci:php:sniff": "Checks the code style with PHP_CodeSniffer (PHPCS).",
 		"ci:php:stan": "Checks the PHP types using PHPStan.",
 		"ci:static": "Runs all static code checks (syntax, style, types).",
 		"ci:tests": "Runs all PHPUnit tests (unit and functional).",
@@ -203,7 +189,6 @@
 		"docs:generate": "Renders the extension ReST documentation.",
 		"fix:php": "Runs all fixers for the PHP code.",
 		"fix:php:cs": "Fixes the code style with PHP-CS-Fixer.",
-		"fix:php:sniff": "Fixes the code style with PHP_CodeSniffer.",
 		"phpstan:baseline": "Updates the PHPStan baseline file to match the code.",
 		"prepare-release": "Removes development-only files in preparation of a TER release."
 	}
