@@ -264,8 +264,6 @@ jobs:
     # after the whole run has been canceled.
     needs: [unit-tests, functional-tests]
     if: ${{ !cancelled() }}
-    permissions:
-      actions: write
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout
@@ -289,7 +287,7 @@ jobs:
         run: |
           Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s coverageMerge
       - name: Upload coverage results to Coveralls
-        uses: coverallsapp/github-action@v2
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           file: .Build/logs/clover.xml
