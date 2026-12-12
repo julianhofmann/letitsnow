@@ -1,11 +1,11 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
-	<file source-language="en" datatype="plaintext" original="messages">
-		<header/>
-		<body>
-			<trans-unit id="plugin.letitsnow_index">
-				<source>Let it snow</source>
-			</trans-unit>
-		</body>
-	</file>
+  <file source-language="en" datatype="plaintext" original="EXT:letitsnow/Resources/Private/Language/locallang.xlf" date="2026-12-12T12:00:00Z">
+    <header/>
+    <body>
+      <trans-unit id="plugin.letitsnow_index">
+        <source>Let it snow</source>
+      </trans-unit>
+    </body>
+  </file>
 </xliff>
