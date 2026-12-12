@@ -17,7 +17,10 @@ final class SnowControllerTest extends FunctionalTestCase
 
     protected array $testExtensionsToLoad = ['xitnelat/letitsnow'];
 
-    protected array $coreExtensionsToLoad = ['typo3/cms-fluid-styled-content'];
+    protected array $coreExtensionsToLoad = [
+        'typo3/cms-fluid-styled-content',
+        'typo3/cms-install',
+    ];
 
     protected array $pathsToLinkInTestInstance = [
         'typo3conf/ext/letitsnow/Tests/Functional/Controller/Fixtures/Sites/' => 'typo3conf/sites',

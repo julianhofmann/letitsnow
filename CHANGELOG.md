@@ -31,6 +31,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - Load the stylesheet `letitsnow.css` of the plugin again
+- Load the core extension `install` in the functional tests, which the plugin
+  depends on
 
 ### Documentation
 
