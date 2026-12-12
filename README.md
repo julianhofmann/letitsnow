@@ -18,6 +18,28 @@ composer require xitnelat/letitsnow
 See the [documentation](https://docs.typo3.org/p/xitnelat/letitsnow/main/en-us/) for the configuration and for
 the [upgrade to version 2.0](https://docs.typo3.org/p/xitnelat/letitsnow/main/en-us/Upgrade/Index.html).
 
+## Development
+
+All checks and tests run in containers via `Build/Scripts/runTests.sh`, the
+same way as in the CI. You only need Docker or Podman:
+
+```bash
+# Install the dependencies for TYPO3 14.3 with PHP 8.2
+Build/Scripts/runTests.sh -s composerUpdateMax
+
+# Run all static checks, the unit and the functional tests
+Build/Scripts/runTests.sh -s checkStatic
+Build/Scripts/runTests.sh -s unit
+Build/Scripts/runTests.sh -s functional -d mariadb
+
+# Test TYPO3 13.4 with the lowest dependencies
+Build/Scripts/runTests.sh -t 13.4 -s composerUpdateMin
+Build/Scripts/runTests.sh -t 13.4 -s functional
+
+# Show all options
+Build/Scripts/runTests.sh -h
+```
+
 |                  | URL                                                      |
 |------------------|----------------------------------------------------------|
 | **Repository:**  | https://github.com/julianhofmann/letitsnow               |
