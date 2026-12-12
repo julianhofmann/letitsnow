@@ -6,7 +6,7 @@ It includes the "Let it snow" jQuery plugin written by Fincza András (http://dr
 
 ## Requirements
 
-- TYPO3 13.4 or 14.3
+- TYPO3 13.4 (13.4.40 or newer) or 14.3 (14.3.12 or newer)
 - PHP 8.2 to 8.5
 
 ## Installation

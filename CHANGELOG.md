@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   (`letitsnow_letitsnow`) instead of a `list_type`; run the new upgrade wizard
   to migrate existing content elements
 - Move the tooling configuration into the `Build/` directory
+- Require at least TYPO3 13.4.40 or 14.3.12
 - Update the GitHub workflows and the DDEV configuration
 - Require `typo3/cms-extbase`, `typo3/cms-fluid` and `typo3/cms-install`
   explicitly
