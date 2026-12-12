@@ -7,6 +7,7 @@
 /.github/ export-ignore
 /.gitignore export-ignore
 /.phpstorm.meta.php export-ignore
-/.prettierrc.js export-ignore
 /Tests/ export-ignore
+/package-lock.json export-ignore
 /package.json export-ignore
+/.stylelintignore export-ignore

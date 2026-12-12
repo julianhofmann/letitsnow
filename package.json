@@ -9,10 +9,10 @@
 	"version": "1.0.0",
 	"license": "ISC",
 	"scripts": {
-		"lint:js": "eslint -c Build/eslint/eslintrc.json 'Resources/Public/**/*.js'",
-		"lint:js:fix": "eslint -c Build/eslint/eslintrc.json 'Resources/Public/**/*.js' --quiet --fix",
-		"lint:style": "stylelint --config Build/stylelint/config.js Resources/Public/**/*.css",
-		"lint:style:fix": "stylelint --config Build/stylelint/config.js Resources/Public/**/*.css --fix"
+		"check:lint:js": "eslint -c ./Build/eslint/eslintrc.json 'Resources/Public/**/*.js'",
+		"fix:lint:js": "eslint -c ./Build/eslint/eslintrc.json 'Resources/Public/**/*.js' --quiet --fix",
+		"check:lint:css": "stylelint --config ./Build/stylelint/config.js 'Resources/Public/**/*.css'",
+		"fix:lint:css": "stylelint --config ./Build/stylelint/config.js 'Resources/Public/**/*.css' --fix"
 	},
 	"devDependencies": {
 		"eslint": "^8.36.0",
