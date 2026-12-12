@@ -1,14 +1,15 @@
 /*.idea
 /.Build/*
+/.cache
 /.fleet
 /.php-cs-fixer.cache
 /.phpunit.result.cache
-/Documentation-GENERATED-temp/
 /clover.xml
+/composer.build.json
 /composer.lock
+/Documentation-GENERATED-temp/
 /nbproject
 /node_modules/
-/package-lock.json
 /var
 /yarn-error.log
 /yarn.lock
