@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+
+## Description: Sets up a TYPO3 instance with a demo page for the extension.
+## Usage: typo3-setup [--force]
+## Example: "ddev typo3-setup" or "ddev typo3-setup --force" to start over
+
+set -euo pipefail
+
+DB_HOST="${DB_HOST:-db}"
+DB_NAME="${DB_NAME:-db}"
+DB_USER="${DB_USER:-db}"
+DB_PASSWORD="${DB_PASSWORD:-db}"
+
+if [ -f config/system/settings.php ] && [ "${1:-}" != "--force" ]; then
+    echo "TYPO3 is already set up. Use \"ddev typo3-setup --force\" to start over."
+    exit 0
+fi
+
+if [ ! -x .Build/bin/typo3 ]; then
+    composer install --no-progress
+fi
+
+# "typo3 setup" needs an empty database.
+mysql --host="${DB_HOST}" --user="${DB_USER}" --password="${DB_PASSWORD}" \
+    --execute="DROP DATABASE IF EXISTS \`${DB_NAME}\`; CREATE DATABASE \`${DB_NAME}\`;"
+
+TYPO3_DB_DRIVER=mysqli \
+TYPO3_DB_HOST="${DB_HOST}" \
+TYPO3_DB_PORT=3306 \
+TYPO3_DB_DBNAME="${DB_NAME}" \
+TYPO3_DB_USERNAME="${DB_USER}" \
+TYPO3_DB_PASSWORD="${DB_PASSWORD}" \
+TYPO3_SETUP_ADMIN_USERNAME=admin \
+TYPO3_SETUP_ADMIN_PASSWORD='Password1!' \
+TYPO3_SETUP_ADMIN_EMAIL=admin@example.com \
+TYPO3_PROJECT_NAME='Let it snow' \
+TYPO3_SETUP_CREATE_SITE="${DDEV_PRIMARY_URL:-https://letitsnow.ddev.site}/" \
+TYPO3_SERVER_TYPE=other \
+    .Build/bin/typo3 setup --force --no-interaction
+
+# Use "/" as the site base, so the site answers on every URL that DDEV routes
+# to it, for example on both the HTTP and the HTTPS port.
+sed -i "s#^base: .*#base: '/'#" config/sites/main/config.yaml
+
+# Demo: include the plugin TypoScript on the root page and add the content element.
+mysql --host="${DB_HOST}" --user="${DB_USER}" --password="${DB_PASSWORD}" "${DB_NAME}" <<'SQL'
+INSERT INTO sys_template (pid, tstamp, crdate, title, root, clear, include_static_file)
+    VALUES (1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Let it snow', 0, 0, 'EXT:letitsnow/Configuration/TypoScript');
+INSERT INTO tt_content (pid, tstamp, crdate, sorting, colPos, CType, header)
+    VALUES (1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 512, 0, 'letitsnow_letitsnow', 'Let it snow');
+SQL
+
+.Build/bin/typo3 cache:flush
+
+echo
+echo "TYPO3 is set up. Log in to the backend at ${DDEV_PRIMARY_URL:-}/typo3/"
+echo "with the user \"admin\" and the password \"Password1!\"."

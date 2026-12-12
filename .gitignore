@@ -7,6 +7,7 @@
 /clover.xml
 /composer.build.json
 /composer.lock
+/config/
 /Documentation-GENERATED-temp/
 /nbproject
 /node_modules/

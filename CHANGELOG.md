@@ -22,6 +22,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   in the CI, and rename the Composer scripts to `check:*` and `fix:*`
 - Require at least TYPO3 13.4.40 or 14.3.12
 - Update the GitHub workflows and the DDEV configuration
+- Set up a TYPO3 demo instance with the plugin on `ddev start`
 - Require `typo3/cms-extbase`, `typo3/cms-fluid` and `typo3/cms-install`
   explicitly
 

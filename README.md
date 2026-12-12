@@ -20,6 +20,16 @@ the [upgrade to version 2.0](https://docs.typo3.org/p/xitnelat/letitsnow/main/en
 
 ## Development
 
+### Demo instance
+
+`ddev start` sets up TYPO3 14.3 with a demo page that shows the plugin at
+https://letitsnow.ddev.site:4434/. The backend is available at
+https://letitsnow.ddev.site:4434/typo3/ with the user `admin` and the password
+`Password1!`. Run `ddev typo3-setup --force` to start over with a fresh
+instance.
+
+### Tests
+
 All checks and tests run in containers via `Build/Scripts/runTests.sh`, the
 same way as in the CI. You only need Docker or Podman:
 
