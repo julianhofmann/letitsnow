@@ -1,230 +1,307 @@
----
-# This GitHub Actions workflow uses the same development tools that are also installed locally
-# via Composer or PHIVE and calls them using the Composer scripts.
-name: CI with Composer scripts
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+
+# All jobs call "Build/Scripts/runTests.sh", so every check of this workflow can
+# be run locally with exactly the same command before pushing.
+#
+# Every "runTests.sh" call passes "-b docker": The script prefers podman whenever
+# it is present, but GitHub hosted runners ship both, and the database containers
+# of the functional tests are only reliably reachable under docker there.
+name: CI
 on:
+  schedule:
+    - cron: '15 3 * * 1'
   push:
     branches:
       - main
   pull_request:
-  schedule:
-    - cron: '15 3 * * 1'
 permissions:
   contents: read
 jobs:
   php-lint:
-    name: "PHP linter"
-    runs-on: ubuntu-24.04
+    name: PHP linter
+    runs-on: ubuntu-26.04
     steps:
-      - name: "Checkout"
-        uses: actions/checkout@v4
-      - name: "Install PHP"
-        uses: shivammathur/setup-php@v2
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@v6
         with:
-          php-version: "${{ matrix.php-version }}"
-          coverage: none
-          tools: composer:v2
-      - name: "Show the Composer configuration"
-        run: "composer config --global --list"
-      - name: "Run PHP lint"
-        run: "composer ci:php:lint"
+          key: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: .cache/composer
+          restore-keys: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
+      - name: Install composer dependencies
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s composerUpdate${{ matrix.composer-dependencies }}
+      - name: Lint PHP
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -s lintPhp
     strategy:
       fail-fast: false
       matrix:
+        typo3-version:
+          - "14.3"
         php-version:
           - "8.2"
           - "8.3"
           - "8.4"
           - "8.5"
-  code-quality:
-    name: "Code quality checks"
-    runs-on: ubuntu-24.04
+        composer-dependencies:
+          - Max
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-26.04
     steps:
-      - name: "Checkout"
-        uses: actions/checkout@v4
-      - name: "Install PHP"
-        uses: shivammathur/setup-php@v2
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@v6
         with:
-          php-version: "${{ matrix.php-version }}"
-          coverage: none
-          tools: composer:v2
-      - name: "Show Composer version"
-        run: "composer --version"
-      - name: "Show the Composer configuration"
-        run: "composer config --global --list"
-      - name: "Cache dependencies installed with composer"
-        uses: actions/cache@v4
-        with:
-          key: "php${{ matrix.php-version }}-composer-${{ hashFiles('**/composer.json') }}"
-          path: ~/.cache/composer
-          restore-keys: "php${{ matrix.php-version }}-composer-\n"
-      - name: "Install Composer dependencies"
-        run: "composer install --no-progress"
-      - name: "Run command"
-        run: "composer ci:${{ matrix.command }}"
+          key: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: .cache/composer
+          restore-keys: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
+      - name: Install composer dependencies
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s composerUpdate${{ matrix.composer-dependencies }}
+      - name: Run PHPStan
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s phpstan
     strategy:
       fail-fast: false
       matrix:
-        command:
-          - "composer:normalize"
-          - "composer:unused"
-          - "json:lint"
-          - "php:cs-fixer"
-          - "php:mess"
-          - "php:rector"
-          - "php:stan"
-          - "ts:lint"
-          - "yaml:lint"
+        typo3-version:
+          - "13.4"
+          - "14.3"
         php-version:
           - "8.2"
-  code-quality-frontend:
-    name: "Code quality frontend checks"
-    runs-on: ubuntu-24.04
+        composer-dependencies:
+          - Max
+  code-quality:
+    name: Code quality checks
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@v6
+        with:
+          key: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: .cache/composer
+          restore-keys: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
+      - name: Install composer dependencies
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s composerUpdate${{ matrix.composer-dependencies }}
+      - name: Run the check
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -n -s ${{ matrix.command }}
     strategy:
       fail-fast: false
       matrix:
         command:
-          - "style"
-          - "js"
+          - "cgl"
+          - "checkIntegrityXliff"
+          - "composerNormalize"
+          - "composerUnused"
+          - "lintJson"
+          - "lintTypoScript"
+          - "lintYaml"
+          - "normalizeXliff"
+          - "phpmd"
+          - "psrVerify"
+          - "rector"
+        # The PHP version must be the lowest supported one, the default of runTests.sh.
+        # Otherwise, PHP-CS-Fixer and Rector might suggest code that lower versions cannot run.
+        php-version:
+          - "8.2"
+        typo3-version:
+          - "14.3"
+        composer-dependencies:
+          - Max
+  code-quality-frontend:
+    name: Code quality frontend checks
+    runs-on: ubuntu-26.04
     steps:
-      - name: "Checkout"
-        uses: actions/checkout@v4
-      - name: "Install modules"
-        run: yarn
-      - name: "Run command"
-        run: "yarn lint:${{ matrix.command }}"
-  xliff-lint:
-    name: "Xliff linter"
-    runs-on: ubuntu-24.04
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Run the check
+        run: |
+          Build/Scripts/runTests.sh -b docker -n -s lint${{ matrix.command }}
+    strategy:
+      fail-fast: false
+      matrix:
+        command:
+          - "Css"
+          - "Js"
+  prepare-release:
+    name: Check the prepare-release script
+    runs-on: ubuntu-26.04
     steps:
-      - name: "Checkout"
-        uses: actions/checkout@v4
-      - name: "Run the xliff lint"
-        uses: TYPO3-Continuous-Integration/TYPO3-CI-Xliff-Lint@v1
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Run prepare-release
+        run: |
+          Build/Scripts/runTests.sh -b docker -s composer prepare-release
   unit-tests:
-    name: "Unit tests"
-    runs-on: ubuntu-24.04
+    name: Unit tests
+    runs-on: ubuntu-26.04
     needs: php-lint
     steps:
-      - name: "Checkout"
-        uses: actions/checkout@v4
-      - name: "Install PHP"
-        uses: shivammathur/setup-php@v2
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@v6
         with:
-          php-version: "${{ matrix.php-version }}"
-          coverage: none
-          tools: composer:v2
-      - name: "Show Composer version"
-        run: "composer --version"
-      - name: "Show the Composer configuration"
-        run: "composer config --global --list"
-      - name: "Cache dependencies installed with composer"
-        uses: actions/cache@v4
-        with:
-          key: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
-          path: ~/.cache/composer
-          restore-keys: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
-      - name: "Install TYPO3 Core"
-        env:
-          TYPO3: "${{ matrix.typo3-version }}"
+          key: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: .cache/composer
+          restore-keys: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
+      - name: Install composer dependencies
         run: |
-          composer require --no-ansi --no-interaction --no-progress --no-install typo3/cms-core:"$TYPO3"
-          composer show
-      - name: "Install lowest dependencies with composer"
-        if: "matrix.composer-dependencies == 'lowest'"
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s composerUpdate${{ matrix.composer-dependencies }}
+      - name: Run unit tests
         run: |
-          composer update --no-ansi --no-interaction --no-progress --with-dependencies --prefer-lowest
-          composer show
-      - name: "Install highest dependencies with composer"
-        if: "matrix.composer-dependencies == 'highest'"
-        run: |
-          composer update --no-ansi --no-interaction --no-progress --with-dependencies
-          composer show
-      - name: "Run unit tests"
-        run: "composer ci:tests:unit"
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s unit
     strategy:
       fail-fast: false
       matrix:
         include:
-          - typo3-version: "^13.4"
+          - typo3-version: "13.4"
             php-version: "8.2"
-            composer-dependencies: lowest
-          - typo3-version: "^13.4"
-            php-version: "8.4"
-            composer-dependencies: highest
-          - typo3-version: "^14.3"
-            php-version: "8.2"
-            composer-dependencies: lowest
-          - typo3-version: "^14.3"
+            composer-dependencies: Min
+          - typo3-version: "13.4"
             php-version: "8.5"
-            composer-dependencies: highest
+            composer-dependencies: Max
+          - typo3-version: "14.3"
+            php-version: "8.2"
+            composer-dependencies: Min
+          - typo3-version: "14.3"
+            php-version: "8.5"
+            composer-dependencies: Max
   functional-tests:
-    name: "Functional tests"
-    runs-on: ubuntu-24.04
+    name: Functional tests
+    runs-on: ubuntu-26.04
     needs: php-lint
-    env:
-      DB_DATABASE: typo3
-      DB_USER: root
-      DB_PASSWORD: root
-      DB_HOST: localhost
     steps:
-      - name: "Checkout"
-        uses: actions/checkout@v4
-      - name: "Install PHP"
-        uses: shivammathur/setup-php@v2
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@v6
         with:
-          php-version: "${{ matrix.php-version }}"
-          tools: composer:v2
-          extensions: mysqli
-          coverage: none
-      - name: "Show Composer version"
-        run: "composer --version"
-      - name: "Show the Composer configuration"
-        run: "composer config --global --list"
-      - name: "Cache dependencies installed with composer"
-        uses: actions/cache@v4
-        with:
-          key: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
-          path: ~/.cache/composer
-          restore-keys: "php${{ matrix.php-version }}-typo3${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
-      - name: "Install TYPO3 Core"
-        env:
-          TYPO3: "${{ matrix.typo3-version }}"
+          key: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: .cache/composer
+          restore-keys: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
+      - name: Install composer dependencies
         run: |
-          composer require --no-ansi --no-interaction --no-progress --no-install typo3/cms-core:"$TYPO3"
-          composer show
-      - name: "Install lowest dependencies with composer"
-        if: "matrix.composer-dependencies == 'lowest'"
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s composerUpdate${{ matrix.composer-dependencies }}
+      - name: Run functional tests
         run: |
-          composer update --no-ansi --no-interaction --no-progress --with-dependencies --prefer-lowest
-          composer show
-      - name: "Install highest dependencies with composer"
-        if: "matrix.composer-dependencies == 'highest'"
-        run: |
-          composer update --no-ansi --no-interaction --no-progress --with-dependencies
-          composer show
-      - name: "Start MySQL"
-        run: "sudo /etc/init.d/mysql start"
-      - name: "Run functional tests"
-        run: |
-          export typo3DatabaseName="$DB_DATABASE";
-          export typo3DatabaseHost="$DB_HOST";
-          export typo3DatabaseUsername="$DB_USER";
-          export typo3DatabasePassword="$DB_PASSWORD";
-          composer ci:tests:functional
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -d ${{ matrix.dbms }} -s functional
     strategy:
       fail-fast: false
       matrix:
         include:
-          - typo3-version: "^13.4"
+          - typo3-version: "13.4"
             php-version: "8.2"
-            composer-dependencies: lowest
-          - typo3-version: "^13.4"
-            php-version: "8.4"
-            composer-dependencies: highest
-          - typo3-version: "^14.3"
-            php-version: "8.2"
-            composer-dependencies: lowest
-          - typo3-version: "^14.3"
+            dbms: "sqlite"
+            composer-dependencies: Min
+          - typo3-version: "13.4"
             php-version: "8.5"
-            composer-dependencies: highest
+            dbms: "sqlite"
+            composer-dependencies: Max
+          - typo3-version: "13.4"
+            php-version: "8.5"
+            dbms: "mariadb"
+            composer-dependencies: Max
+          - typo3-version: "13.4"
+            php-version: "8.5"
+            dbms: "mysql"
+            composer-dependencies: Max
+          - typo3-version: "13.4"
+            php-version: "8.5"
+            dbms: "postgres"
+            composer-dependencies: Max
+          - typo3-version: "14.3"
+            php-version: "8.2"
+            dbms: "sqlite"
+            composer-dependencies: Min
+          - typo3-version: "14.3"
+            php-version: "8.5"
+            dbms: "sqlite"
+            composer-dependencies: Max
+          - typo3-version: "14.3"
+            php-version: "8.5"
+            dbms: "mariadb"
+            composer-dependencies: Max
+          - typo3-version: "14.3"
+            php-version: "8.5"
+            dbms: "mysql"
+            composer-dependencies: Max
+          - typo3-version: "14.3"
+            php-version: "8.5"
+            dbms: "postgres"
+            composer-dependencies: Max
+  shellcheck:
+    name: Check shell scripts
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Check scripts
+        run: |
+          Build/Scripts/runTests.sh -b docker -s shellcheck
+  documentation:
+    name: Documentation
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Test if the documentation renders without warnings
+        run: |
+          Build/Scripts/runTests.sh -b docker -s executeRstRendering
+  code-coverage:
+    name: Calculate code coverage
+    # "!cancelled()": publish the coverage even when a test suite fails, but not
+    # after the whole run has been canceled.
+    needs: [unit-tests, functional-tests]
+    if: ${{ !cancelled() }}
+    permissions:
+      actions: write
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Cache dependencies installed with composer
+        uses: actions/cache@v6
+        with:
+          key: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-${{ hashFiles('**/composer.json') }}"
+          path: .cache/composer
+          restore-keys: "php-${{ matrix.php-version }}-typo3-${{ matrix.typo3-version }}-${{ matrix.composer-dependencies }}-composer-\n"
+      - name: Install composer dependencies
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s composerUpdate${{ matrix.composer-dependencies }}
+      - name: Run unit tests with coverage
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s unit -m
+      - name: Run functional tests with coverage
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -d ${{ matrix.dbms }} -s functional -m
+      - name: Merge the coverage reports
+        run: |
+          Build/Scripts/runTests.sh -b docker -p ${{ matrix.php-version }} -t ${{ matrix.typo3-version }} -s coverageMerge
+      - name: Upload coverage results to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: .Build/logs/clover.xml
+          format: clover
+          fail-on-error: false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The reports of one run are merged into a single result, so they all have to
+          # come from the same installed dependency set.
+          - typo3-version: "14.3"
+            php-version: "8.5"
+            dbms: "sqlite"
+            composer-dependencies: Max
