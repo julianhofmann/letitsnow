@@ -246,7 +246,7 @@ Options:
             - phpstanGenerateBaseline: regenerate PHPStan baseline, handy after PHPStan updates
             - psrVerify: Verifies PSR-4 namespace correctness.
             - rector: Fixes and upgrades the PHP code using Rector. Set -n for dry-run.
-            - shellcheck: check runTests.sh for shell issues
+            - shellcheck: check the shell scripts for shell issues
             - unit (default): PHP unit tests
             - unitRandom: PHP unit tests in random order, add -o <number> to use specific seed
             - update: Updates existing typo3/core-testing-*:latest container images and removes dangling local volumes.
@@ -964,7 +964,7 @@ case ${TEST_SUITE} in
         SUITE_EXIT_CODE=$?
         ;;
     shellcheck)
-        ${CONTAINER_BIN} run ${CONTAINER_INTERACTIVE} --rm --pull always ${USERSET} -v "${ROOT_DIR}":/project:ro ${IMAGE_SHELLCHECK} /project/Build/Scripts/runTests.sh
+        ${CONTAINER_BIN} run ${CONTAINER_INTERACTIVE} --rm --pull always ${USERSET} -v "${ROOT_DIR}":/project:ro ${IMAGE_SHELLCHECK} /project/Build/Scripts/runTests.sh /project/Build/Scripts/runTestMatrix.sh /project/.ddev/commands/web/typo3-setup
         SUITE_EXIT_CODE=$?
         ;;
     unit)

@@ -42,12 +42,22 @@ Build/Scripts/runTests.sh -s checkStatic
 Build/Scripts/runTests.sh -s unit
 Build/Scripts/runTests.sh -s functional -d mariadb
 
-# Test TYPO3 13.4 with the lowest dependencies
+# Test TYPO3 13.4 with the lowest dependencies; another set of dependencies
+# needs a fresh .Build directory
+rm -rf .Build
 Build/Scripts/runTests.sh -t 13.4 -s composerUpdateMin
 Build/Scripts/runTests.sh -t 13.4 -s functional
 
 # Show all options
 Build/Scripts/runTests.sh -h
+```
+
+Before pushing, run the whole test matrix of the CI locally. It installs every
+combination of TYPO3 version, PHP version and lowest or highest dependencies
+one after the other and takes several minutes:
+
+```bash
+Build/Scripts/runTestMatrix.sh      # add -q to test on SQLite only
 ```
 
 |                  | URL                                                      |
