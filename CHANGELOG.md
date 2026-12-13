@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## 2.0.2
+
+### Changed
+
+- Update the npm development dependencies
+
+### Fixed
+
+- Set the extension version in `ext_emconf.php` and the documentation to the
+  released version
+
 ## 2.0.0: Support TYPO3 13.4 and 14.3, drop TYPO3 11 and PHP < 8.2
 
 ### Added
